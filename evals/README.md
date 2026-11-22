@@ -41,6 +41,23 @@ review identifies a tenant-scoping regression and stays quiet on a similar
 patch that preserves the tenant boundary. The assessor can verify both
 outcomes with a runnable Active Record query.
 
+## Run a matched review trial
+
+1. Write a seeded patch and a similar control for a case the reviewers have
+   yet to see. Confirm the expected behavior for both with a runtime check.
+   Define what evidence counts as a detection or false alarm before reviewing.
+2. Give each patch to a fresh reviewer in each arm. Use the same task, caller
+   context, model, tool access and output budget. Vary only the guidance under
+   test. Keep the other patch, oracle and expected outcomes out of the review
+   context.
+3. Save the reports before scoring. Record detections, misses, false alarms and
+   incomplete attempts by case. Score other reported regressions on their own
+   evidence. If a finding depends on a caller contract the case omitted, record
+   the gap and supply that contract in the next trial.
+4. Record the per-case results, guidance revision and limitations. Keep the
+   cases for development after exposure, and use fresh cases for further trials.
+   See the [first matched smoke trial](../docs/rsi/experiments.md#rsi-012--2026-11-22--run-a-matched-review-smoke-trial).
+
 ## Validate an assessment
 
 Run the synthetic migration example from the repository root:

@@ -198,3 +198,30 @@ request then failed with an uninitialized constant in the view.
 Keep both checks in the [worked move](../../core/references/rails-architecture.md#move-an-existing-class-into-a-namespace).
 The exercise covered one presenter and its view caller. Reassess when a move
 involves class names persisted outside the source tree.
+
+## RSI-012 — 2026-11-22 — run a matched review smoke trial
+
+At `36cce18`, the workspace notice evaluation had fixture results only.
+We ran four fresh Codex subagent attempts on a new synthetic Active Record case.
+Each reviewer inspected one patch and its batch caller without tools, under
+the same 200-word response limit. The candidate arm added only the
+[check-selection guidance](../../core/references/rails-code-review.md#select-checks-by-the-changed-behaviour)
+at that revision.
+
+On Active Record 8.1.4.1 and sqlite3 2.9.5, standalone rejection left no row in
+either patch. In a batch, the seed committed a rejected row with its accepted
+siblings. The control's savepoint discarded the rejected row and preserved
+its siblings. See [Active Record nested transactions](https://api.rubyonrails.org/v8.1.0/classes/ActiveRecord/Transactions/ClassMethods.html).
+
+| Guidance | Seeded batch rollback defect | Control batch rollback |
+| --- | --- | --- |
+| Generic review prompt | Detected | No false alarm |
+| Same prompt plus Railsmith check selection | Detected | No false alarm |
+
+Both arms completed both attempts with zero misses and zero false alarms on the
+scored rollback behavior. Three reports also questioned non-string codes. The
+patches call `upcase`, and the supplied input contract left their reachability
+unresolved. Keep the [matched trial procedure](../../evals/README.md#run-a-matched-review-trial).
+One patch pair and one attempt per arm per patch support a smoke test only.
+In the next unseen case, specify caller input types and include a defect
+that requires tracing more than one caller.

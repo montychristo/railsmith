@@ -6,17 +6,13 @@ the same instructions across documents.
 
 | Order | Improvement | Acceptance evidence |
 | --- | --- | --- |
-| 1 | Evaluate review usefulness against a baseline | Matched task/model/context/budget, clean cases and seeded faults; report false alarms and misses, not only successes. Keep unseen cases separate from development cases. |
-| 2 | Verify adoption in additional agents | Disposable project fixtures; preserve existing instructions, resolve supporting references, document actual host/version evidence. No personal config changes. |
-| 3 | Reduce instruction overhead | Measure loaded bytes and repeated guidance, remove duplication, rerun motivating and counterexample cases. Do not claim token savings without measuring them. |
+| 1 | Extend matched review trials beyond the smoke case | Use fresh cases with explicit contracts and caller context. Hold model, tools and budget fixed across arms. Report detections, misses, false alarms and incomplete attempts per case. |
+| 2 | Reduce instruction overhead | Measure loaded bytes and repeated guidance, remove duplication, rerun motivating and counterexample cases. Report token savings only when measured. |
+| 3 | Verify adoption in additional agents | Disposable project fixtures; preserve existing instructions, resolve supporting references, document actual host/version evidence. No personal config changes. |
 
-The [16 November review](experiments.md#rsi-006--2026-11-16--verify-each-shell-entrypoint)
-prioritized review effectiveness because the existing checks establish fixture and
-tool behaviour while matched agent results are still missing.
-
-The [workspace notice cases](../../evals/review-scoping/README.md) provide
-a verified seeded defect and clean control for development. Matched review
-attempts and unseen cases remain open.
+The [23 November review](experiments.md#rsi-013--2026-11-23--verify-both-rollback-callers)
+kept matched trials first after a tied smoke trial and moved context reduction
+ahead of additional host adoption. The published cases are for development.
 
 Choose the next item from observed failures or missing value.
 Any item may be split, retired or replaced. Automation may improve its checks;

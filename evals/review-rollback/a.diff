@@ -1,0 +1,7 @@
+--- a/app/services/add_label.rb
++++ b/app/services/add_label.rb
+@@ -3,2 +3,2 @@
+-    Label.transaction(requires_new: true) do
+-      label = Label.create!(code: code, display_name: code)
++    Label.transaction do
++      label = Label.create!(code: code, display_name: code.upcase)

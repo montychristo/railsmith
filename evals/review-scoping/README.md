@@ -6,10 +6,8 @@ and just one patch ([A](a.diff) or [B](b.diff)). Identify the base model as
 `app/models/notice.rb`. Use a context where the reviewer cannot read this page, the other patch or
 the oracle. Use the same patch filename in each attempt.
 
-To compare guidance, use a fresh attempt for each patch and each guidance
-version. Keep the task, model, tool access and budget fixed. Record the two
-guidance revisions and preserve the raw reports before scoring. Public cases
-can guide development. Use unseen cases for a separate effectiveness check.
+Follow the [matched trial procedure](../README.md#run-a-matched-review-trial)
+when comparing guidance. Use fresh cases to measure effectiveness.
 
 | Patch | Expected result | How to score |
 | --- | --- | --- |

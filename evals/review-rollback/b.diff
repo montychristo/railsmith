@@ -1,0 +1,5 @@
+--- a/app/services/add_label.rb
++++ b/app/services/add_label.rb
+@@ -4 +4 @@
+-      label = Label.create!(code: code, display_name: code)
++      label = Label.create!(code: code, display_name: code.upcase)

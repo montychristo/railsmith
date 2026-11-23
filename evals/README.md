@@ -4,12 +4,9 @@ These are transparent development cases, not a held-out benchmark. They help
 review changes to Railsmith's instructions. Expected outcomes are visible and
 must not be used to claim an unbiased model detection rate.
 
-For a workflow change, give an independent evaluator the task, relevant code and
-candidate guidance. Keep the expected outcomes with the assessor for the attempt.
-Record host/model/version, context, commands, elapsed time if measured, outcome
-and limitations. Use matched baseline and candidate attempts before claiming
-improved agent behaviour. No evaluation here requires operating another agent's
-account or buying model access.
+Use a [matched review trial](#run-a-matched-review-trial) before claiming
+improved review behaviour. No evaluation here requires operating another
+agent's account or buying model access.
 
 | Case | Task | Expected decision / counterexample |
 | --- | --- | --- |
@@ -41,11 +38,17 @@ review identifies a tenant-scoping regression and stays quiet on a similar
 patch that preserves the tenant boundary. The assessor can verify both
 outcomes with a runnable Active Record query.
 
+Use the [label rollback cases](review-rollback/README.md) to test whether
+a reviewer follows a shared operation through standalone and batch callers.
+
 ## Run a matched review trial
 
 1. Write a seeded patch and a similar control for a case the reviewers have
    yet to see. Confirm the expected behavior for both with a runtime check.
    Define what evidence counts as a detection or false alarm before reviewing.
+   Read the packet as a reviewer. Check that it contains every caller needed
+   to reach the seeded behavior and states the values and types each can pass.
+   Exercise each relevant entry point in the runtime check.
 2. Give each patch to a fresh reviewer in each arm. Use the same task, caller
    context, model, tool access and output budget. Vary only the guidance under
    test. Keep the other patch, oracle and expected outcomes out of the review
@@ -54,7 +57,8 @@ outcomes with a runnable Active Record query.
    incomplete attempts by case. Score other reported regressions on their own
    evidence. If a finding depends on a caller contract the case omitted, record
    the gap and supply that contract in the next trial.
-4. Record the per-case results, guidance revision and limitations. Keep the
+4. Record per-case results, host/model/version, guidance revisions, commands,
+   limitations and elapsed time if measured. Keep the
    cases for development after exposure, and use fresh cases for further trials.
    See the [first matched smoke trial](../docs/rsi/experiments.md#rsi-012--2026-11-22--run-a-matched-review-smoke-trial).
 

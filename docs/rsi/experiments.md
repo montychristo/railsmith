@@ -225,3 +225,27 @@ unresolved. Keep the [matched trial procedure](../../evals/README.md#run-a-match
 One patch pair and one attempt per arm per patch support a smoke test only.
 In the next unseen case, specify caller input types and include a defect
 that requires tracing more than one caller.
+
+## RSI-013 — 2026-11-23 — verify both rollback callers
+
+The seven-run review of RSI-006 through RSI-012 found repeated gaps between
+checks and the behavior they were meant to cover. Request tests missed a
+Turbo regression, eager loading missed a stale view caller, and a local
+browser pin failed on the first Ubuntu push. Ubuntu passed after keeping its
+installed browser pair. The one matched smoke trial tied on the scored defect
+with no rollback false alarms. Three of four reports raised a type question
+the packet could not resolve. Additional host adoption and a review accuracy
+gain remain unmeasured.
+
+At `4507ab9`, the recorded rollback case had no public verifier. The new
+[label rollback case](../../evals/review-rollback/README.md) supplies typed
+caller contracts and exercises both entry points. Active Record 8.1.4.1 with
+the sqlite3 2.9.5 gem returned the expected rows for all three variants.
+Only the seed persisted the reserved row during a batch. Using the seed as
+the control failed the batch check after the standalone checks passed.
+
+Keep the verifier and use the caller preflight on fresh trials. The unchanged
+root and core instructions total 7,148 bytes. The workspace case now links
+to the shared procedure, shrinking that case guide by 158 bytes. The two
+guides combined grew by 20 bytes with the new preflight and case link.
+Reassess after another matched trial or when either caller's contract changes.

@@ -53,6 +53,9 @@ When working in Rails apps:
 
 - Rails architecture or placement decisions: `skills/rails-architecture`.
 - Rails code review: `skills/rails-code-review`.
+- Find a public operation in the installed Rails version: `skills/rails-api-discovery`.
+- Feature behaviour across callers: `skills/rails-feature`.
+- Release checks for jobs, ownership or compatibility: `skills/rails-production-readiness`.
 - Controllers and request specs: `skills/rails-controller`.
 - Service objects: `skills/rails-service-object`.
 - PRs, branches, commits, CI, publication: `skills/rails-pr-workflow`.

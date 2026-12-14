@@ -249,3 +249,18 @@ root and core instructions total 7,148 bytes. The workspace case now links
 to the shared procedure, shrinking that case guide by 158 bytes. The two
 guides combined grew by 20 bytes with the new preflight and case link.
 Reassess after another matched trial or when either caller's contract changes.
+
+## Counterexamples for Rails changes — 2026-12-14
+
+The [local Writebook study](rails-counterexamples.md) found a rolling quota
+failure in two full-credit submissions. We added three optional skills and
+[two runnable cases](../../examples/counterexamples/README.md). The baseline
+at `7995d69` had neither case. The prediction was that changing the timing
+or checking a surviving record would expose mistakes that a simple burst
+or deletion count missed.
+
+On Ruby 3.4.2 with Active Record 8.1.4.1 and SQLite, both examples passed
+six tests in total. Substituting a fixed window broke the staggered case.
+Adding a reverse deletion cascade made the restored note unreadable.
+Keep the examples and reassess the guidance against unseen work. The
+published skills have no measured effect on agent accuracy yet.

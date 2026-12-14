@@ -23,6 +23,13 @@ separately. Do not install anything or publish changes unless I ask.
 
 For Claude Code, follow the [project-local setup and workflow](docs/claude-code.md). Other agents can read [the core guide](core/AGENTS.md) directly. Existing instructions and permissions remain authoritative. No account, hosted service, or model API key is required to read and use the guidance.
 
+## Try one counterexample
+
+Ask your agent to predict what should happen on the second request, then
+change one fact. If just one search expires from a rolling quota, how many
+new requests should get through? Try the [two runnable examples](examples/counterexamples/README.md)
+and see [what the benchmark missed](docs/rsi/rails-counterexamples.md).
+
 ## Engineering direction
 
 - **Narrow interfaces, deep modules.** Callers request a complete capability; the module owns its decisions and invariants. Small files alone do not establish good boundaries.
@@ -36,6 +43,9 @@ For Claude Code, follow the [project-local setup and workflow](docs/claude-code.
 | Need | Start here |
 | --- | --- |
 | Place code or simplify a boundary | [Architecture](skills/rails-architecture/SKILL.md) |
+| Find a public operation in the installed Rails version | [Rails API discovery](skills/rails-api-discovery/SKILL.md) |
+| Change a feature across callers | [Feature implementation](skills/rails-feature/SKILL.md) |
+| Check jobs, ownership and rollout risks | [Production readiness](skills/rails-production-readiness/SKILL.md) |
 | Implement an operation | [Service objects](skills/rails-service-object/SKILL.md) |
 | Keep request handling focused | [Controllers](skills/rails-controller/SKILL.md) |
 | Review a Rails change | [Code review](skills/rails-code-review/SKILL.md) |

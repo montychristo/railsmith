@@ -1,16 +1,15 @@
 require "test_helper"
 
 class NotesTest < ActionDispatch::SystemTestCase
-  if Gem::Platform.local.os == "darwin"
-    # Rails resolves the binaries inside driven_by. Pin the pair before that
-    # lookup because Chrome 158 rejects Capybara 3.40's wildcard origin on reset.
-    ENV["SE_CHROME_VERSION"] = "157.0.8103.78"
-    ENV["SE_CHROMEDRIVER_VERSION"] = ENV.fetch("SE_CHROME_VERSION")
-    ENV["SE_FORCE_BROWSER_DOWNLOAD"] = "true"
-    ENV["SE_SKIP_DRIVER_IN_PATH"] = "true"
-  end
-
   driven_by :selenium, using: :headless_chrome
+
+  # Capybara 3.40 clears a wildcard origin that Chrome 158 rejects.
+  # Close this disposable browser before Rails resets the session.
+  def teardown
+    page.driver.quit
+  ensure
+    super
+  end
 
   test "correcting an invalid note preserves the draft and saves it through Turbo" do
     body = "Check the garden gate."

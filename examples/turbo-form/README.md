@@ -4,13 +4,10 @@ The [notes controller](app/controllers/notes_controller.rb) renders the invalid
 note with HTTP 422. When the note saves, it redirects with HTTP 303 to its show
 page. Both responses follow the [Turbo Drive form contract](https://turbo.hotwired.dev/handbook/drive#redirecting-after-a-form-submission).
 
-Use Ruby 3.4 and Bundler. On macOS the system test uses
-[Selenium Manager](https://www.selenium.dev/documentation/selenium_manager/#automated-browser-management)
-to cache a matched Chrome for Testing and ChromeDriver pair. The first run
-needs access to Google's browser downloads. On other platforms, provide Chrome
-and a compatible ChromeDriver as the Ubuntu CI runner does. The example uses
-a local SQLite test database and a temporary Chrome profile. From the example
-directory, run:
+Use Ruby 3.4, Bundler, Chrome and a compatible ChromeDriver. Provide the
+browser and driver locally or allow [Selenium Manager](https://www.selenium.dev/documentation/selenium_manager/)
+to resolve them. The example uses a local SQLite test database and a
+temporary Chrome profile. From the example directory, run:
 
 ```sh
 bundle install
@@ -32,9 +29,12 @@ disposable copy and run `bin/rails test:system`. The validation message should
 never appear. Removing the Turbo script instead leaves the request test green,
 but the browser loses its window marker after the first submission.
 
-Chrome 158 rejects the wildcard origin Capybara 3.40.0 passes during browser
-reset. On macOS the system test pins the working Chrome 157 pair. Update it when
-the full system test, including teardown, passes on a newer matched pair.
+Chrome 158 rejects the wildcard origin Capybara 3.40.0 passes during
+browser reset. This single-session example closes the disposable driver
+in the test's `teardown` method, before Rails resets sessions in
+`after_teardown`. The next test starts a new browser. The extra startup
+cost is small for one journey. Recheck this workaround when upgrading
+Capybara.
 
 This exercises one Turbo Drive form in headless Chrome. It does not cover
 Turbo Frames or Streams, other browsers, visual layout, or an accessibility audit.

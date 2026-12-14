@@ -1,66 +1,56 @@
 # Railsmith
 
-Better Rails development with coding agents. Small skills, clear engineering decisions, runnable examples, and evidence that the workflow is improving.
+**The only Rails skill your agent harness needs to know about.**
 
-Railsmith helps an agent find the right boundary, implement a complete operation behind a simple interface, and prove the behaviour that matters. It works with your repository's conventions and test framework. It does not impose a service-object architecture or replace your team's judgement.
+Give your agent a ticket. Railsmith helps it use the Rails APIs you already
+have, follow your app's conventions and test what the user will see.
+Your agent picks the [guidance it needs](core/AGENTS.md#skill-routing)
+from the first edit through to PR review.
 
-## Start with one real change
+## Add it to your harness
 
-```sh
-git clone https://github.com/montychristo/railsmith.git
-cd railsmith
-scripts/doctor
-```
-
-Give your agent this request, substituting your checkout location:
+Open your Rails app in Codex, Claude Code, Cursor, Gemini or another coding
+agent. Paste this once per project.
 
 ```text
-Read Railsmith's core/AGENTS.md from this checkout. Apply the relevant skill
-to this Rails change, respecting our repo instructions. Keep the public
-interface small, test the meaningful behaviour, and report verdict and risk
-separately. Do not install anything or publish changes unless I ask.
+Set up https://github.com/montychristo/railsmith for this Rails app.
+Use a local checkout and follow its root AGENTS.md for my harness.
+Keep my existing instructions and permissions. Show me the files you'll
+change, set it up for this project only and verify that it works.
 ```
 
-For Claude Code, follow the [project-local setup and workflow](docs/claude-code.md). Other agents can read [the core guide](core/AGENTS.md) directly. Existing instructions and permissions remain authoritative. No account, hosted service, or model API key is required to read and use the guidance.
+Then ask for a change in plain English.
 
-## Try one counterexample
+> Fix the bug where clearing archive history deletes a restored note.
+> Add a regression test and tell me what you verified.
 
-Ask your agent to predict what should happen on the second request, then
-change one fact. If just one search expires from a rolling quota, how many
-new requests should get through? Try the [two runnable examples](examples/counterexamples/README.md)
-and see [what the benchmark missed](docs/rsi/rails-counterexamples.md).
+Counting deleted history entries misses the bug. The regression test
+reopens the restored note and checks that the original text survived.
+[Run the example](examples/counterexamples/README.md#a-restored-note-disappears).
 
-## Engineering direction
+## What your team gets
 
-- **Narrow interfaces, deep modules.** Callers request a complete capability; the module owns its decisions and invariants. Small files alone do not establish good boundaries.
-- **Tests that earn their keep.** Check observable behaviour, failure semantics and invariants. Use a real database or job adapter when those are the boundary being claimed.
-- **Predictable Rails structure.** Follow existing naming, autoloading, test layout and result conventions. Introduce a new layer only when it removes demonstrated complexity.
-- **Review with a verdict and a risk assessment.** Good code can still be risky to deploy. Missing evidence is visible, not a green result.
-- **Measured improvement.** Change one practice, evaluate it, then keep, revise or remove it. Instruction volume and commit count are not success metrics.
+- **On the next PR**, your reviewer can see what changed, which tests passed
+  and what could still go wrong in production.
+- **Across your software factory**, the agent writing the patch and the one
+  reviewing it work from the same [Rails conventions](core/AGENTS.md).
+  Your app's rules take priority.
+- **Over time**, each regression test gives the next developer or agent a
+  concrete rule to preserve. Reusing a built-in Rails method gives you
+  one less piece of custom code to maintain.
 
-## Choose the useful part
+## How it performed
 
-| Need | Start here |
-| --- | --- |
-| Place code or simplify a boundary | [Architecture](skills/rails-architecture/SKILL.md) |
-| Find a public operation in the installed Rails version | [Rails API discovery](skills/rails-api-discovery/SKILL.md) |
-| Change a feature across callers | [Feature implementation](skills/rails-feature/SKILL.md) |
-| Check jobs, ownership and rollout risks | [Production readiness](skills/rails-production-readiness/SKILL.md) |
-| Implement an operation | [Service objects](skills/rails-service-object/SKILL.md) |
-| Keep request handling focused | [Controllers](skills/rails-controller/SKILL.md) |
-| Review a Rails change | [Code review](skills/rails-code-review/SKILL.md) |
-| Prepare a reviewable contribution | [PR workflow](skills/rails-pr-workflow/SKILL.md) |
-| Improve the agent workflow | [Continuous improvement](skills/rails-continuous-improvement/SKILL.md) |
-| See a boundary and its tests | [Runnable examples](examples/README.md) |
+In a local [Agents on Rails pilot](docs/rsi/rails-counterexamples.md), we
+ran each of the 19 Writebook tasks once with and once without guidance.
 
-## How Railsmith improves
+| GPT-6.3 Astra | Full credit | Mean task score |
+| --- | ---: | ---: |
+| Without Railsmith | 13/19 | 73.42% |
+| With an early Railsmith API discovery skill | 15/19 | 83.42% |
 
-[RSI](docs/rsi/README.md) means **recursive self-improvement** here: Railsmith applies its own review and evaluation process to its skills, examples, checks and improvement process. Changes must have a useful outcome and a way to assess it. The loop cannot grant itself new access or publication authority.
+Later runs reached **19/19** on those same tasks. We haven't measured the
+current release on unseen apps. [See how two full-credit solutions still
+let an extra request through a rate limit](docs/rsi/rails-counterexamples.md#what-the-score-missed).
 
-The [backlog](docs/rsi/backlog.md) gives the next improvements and their acceptance criteria. [Experiments](docs/rsi/experiments.md) distinguish observed results from proposals. [Evaluation cases](evals/README.md) are public development exercises, not an unseen benchmark or proof of model performance.
-
-## Contribute
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Bring a reproducible failure, a clearer example, a better check, or a measured simplification. Keep private project material out of source, fixtures, screenshots, logs and commit messages. Write original neutral examples; changing a client's name is not sufficient anonymisation.
-
-Railsmith is early. Its deterministic checks and Ruby examples are executable; live agent effectiveness and cross-tool adoption need continued evaluation. We publish the evidence and limitations with each improvement.
+[Harness setup](AGENTS.md#harness-bootstrap-directive) · [Claude Code setup](docs/claude-code.md) · [Examples](examples/README.md) · [Contribute](CONTRIBUTING.md)

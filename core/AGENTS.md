@@ -66,6 +66,17 @@ When working in Rails apps:
 
 Do not foreground a user's browser during routine verification. Prefer background browser contexts, screenshots, DOM snapshots, `curl`, tests, and logs.
 
+## Second pass for substantial changes
+
+Before final verification, challenge one decision in a substantial change
+(e.g. data ownership, permissions, job retries or a hot query). Skip routine edits.
+
+Use the diff and evidence in hand. Could a Rails API simplify this, could we
+remove expensive work, or could a passing test hide a bug? Fix or flag real
+defects. Otherwise keep the patch unless a clear win preserves behaviour.
+Test any revision and measure speed claims. Stop after one pass.
+No extra agent or automatic suite rerun. Required checks still apply.
+
 ## Completion
 
 Do not say work is done without fresh evidence:

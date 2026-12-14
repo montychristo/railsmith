@@ -264,3 +264,18 @@ six tests in total. Substituting a fixed window broke the staggered case.
 Adding a reverse deletion cascade made the restored note unreadable.
 Keep the examples and reassess the guidance against unseen work. The
 published skills have no measured effect on agent accuracy yet.
+
+## One second pass — 2026-12-14
+
+At `acdd074` the core required verification but gave no stopping rule for
+reconsidering a working approach. The [new rule](../../core/AGENTS.md#second-pass-for-substantial-changes)
+asks the same agent to challenge one decision on substantial changes.
+
+In a manual walkthrough for a rolling quota, we asked whether a simpler fixed reset
+would work. The [Ruby example](../../examples/counterexamples/window_test.rb)
+passed all three tests. Substituting a fixed reset in the staggered assertion
+failed only that check. Keep the rolling policy. A copy edit skips the pass.
+
+Keep the rule provisionally. It adds 562 bytes to the core. Reassess if it
+causes speculative rewrites or repeated checks. Agent impact and credit
+savings are unmeasured.

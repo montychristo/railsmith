@@ -5,7 +5,9 @@
 Give your agent a ticket. Railsmith helps it use the Rails APIs you already
 have, follow your app's conventions and test what the user will see.
 Your agent picks the [guidance it needs](core/AGENTS.md#skill-routing)
-from the first edit through to PR review.
+from the first edit through to PR review. For substantial changes, the same
+agent takes [one brief second pass](core/AGENTS.md#second-pass-for-substantial-changes)
+to spot a simpler approach or a bug the tests might miss.
 
 ## Add it to your harness
 

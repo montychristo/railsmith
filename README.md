@@ -26,9 +26,11 @@ Then ask for a change in plain English.
 > Fix the bug where clearing archive history deletes a restored note.
 > Add a regression test and tell me what you verified.
 
-Counting deleted history entries misses the bug. The regression test
-reopens the restored note and checks that the original text survived.
-[Run the example](examples/counterexamples/README.md#a-restored-note-disappears).
+Counting deleted history entries misses the bug. The [regression test](examples/counterexamples/README.md#a-restored-note-disappears)
+reopens the note and checks its original text. Railsmith asks the agent
+to show what proves each requirement and flag anything still unverified.
+[Mutation testing and N+1 scans](core/references/acceptance-evidence.md#optional-checks)
+are opt-in unless your app already requires them.
 
 ## What your team gets
 

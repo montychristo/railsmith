@@ -17,7 +17,8 @@ Follow the most specific applicable instruction:
 - Keep Railsmith public-safe: no secrets, private URLs, private project names, or internal credentials.
 - Read repo-local guidance before editing.
 - Prefer the target app's existing patterns over generic advice.
-- Keep changes scoped and verifiable.
+- Keep changes scoped. Before substantial edits, state the observable outcomes
+  from the request or existing plan. No new checklist file needed.
 - Use `rg`/`rg --files` for local search when available.
 - Use `gh` for GitHub PR/CI context when available.
 - Do not use agent/tool prefixes in branch names.
@@ -79,12 +80,11 @@ No extra agent or automatic suite rerun. Required checks still apply.
 
 ## Completion
 
-Do not say work is done without fresh evidence:
-
-1. Identify the command or check that proves it.
-2. Run it.
-3. Read the output and exit code.
-4. Report the result and any gaps.
+Claim only what fresh evidence proves. Run the relevant checks on the final
+change and read the output and exit status. Briefly match each requirement
+to its check and result. Flag failures and unverified outcomes. Reuse results
+across criteria. Add [optional checks](references/acceptance-evidence.md#optional-checks)
+only on request or when the app requires them.
 
 For reviews, use the verdict and independent deployment-risk contract in
 `core/references/rails-code-review.md`. A review result never grants publication,

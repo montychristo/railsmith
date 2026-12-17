@@ -41,10 +41,11 @@ jobs:
           gem install activerecord -v '~> 8.1.0' --no-document
           gem install pg -v '~> 1.6' --no-document
           gem install sqlite3 -v '~> 2.0' --no-document
-      - name: Test quota and history counterexamples
+      - name: Test quota, history and query counterexamples
         run: |
           ruby examples/counterexamples/window_test.rb
           ruby examples/counterexamples/history_test.rb
+          ruby examples/counterexamples/query_test.rb
       - name: Verify review fixtures
         run: |
           ruby evals/review-scoping/verify.rb

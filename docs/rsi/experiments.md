@@ -294,3 +294,20 @@ submissions. The stock contention test passed ten seeded reruns.
 Keep the test in the [job redelivery example](../../examples/job-redelivery/README.md).
 It uses serialized Active Job deliveries and a fake printer. Reassess if
 the example changes its claim strategy or adds a queue backend.
+
+## Evidence for each requirement — 2026-12-17
+
+At `f81679c`, completion called for check results but left the reader to
+match them to the ticket. Try [one result per requirement](../../core/references/acceptance-evidence.md),
+reusing the same run. The core grew by 296 bytes. Routine edits need no
+new plan. Broader scans remain optional unless required by the project.
+
+In a manual walkthrough, one run of `ruby examples/counterexamples/query_test.rb`
+covered label accuracy and query count. On Ruby 3.4.2, Active Record 8.1.4.1
+and SQLite, one and five books each took two queries. Removing the preload
+left labels correct but produced six queries for five books. Returning the
+first shelf name for every book kept the preload but broke the label check.
+A page latency claim would still lack evidence.
+
+Keep this guidance provisionally. Revisit if it repeats checks or obscures
+gaps in a real review. We did not measure agent behaviour or cost.

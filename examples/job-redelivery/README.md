@@ -31,8 +31,10 @@ for HTTP retry constraints.
 Use Ruby 3.4 and a disposable PostgreSQL 16 database. Set
 `RAILSMITH_EXAMPLE_DATABASE_URL` to its URL with a role that can create schemas.
 The [tests](test/print_document_job_test.rb) run serialized Active Job deliveries
-against PostgreSQL and a fake printer. They exercise two deliveries while a
-provider call is in progress, a lost reply, and a failed local receipt write.
+against PostgreSQL and a fake printer. One test holds the request row lock until
+PostgreSQL reports both deliveries waiting to claim it. After the lock releases,
+the printer must record one submission. Other tests exercise redelivery during
+a provider call, a lost reply, and a failed local receipt write.
 They use no queue backend or real printer.
 
 ```sh

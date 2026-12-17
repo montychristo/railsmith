@@ -47,9 +47,9 @@ class PrintDocumentJobTest < Minitest::Test
     @pool = ActiveRecord::Base.establish_connection(
       url: ENV.fetch("RAILSMITH_EXAMPLE_DATABASE_URL"),
       schema_search_path: @schema,
-      pool: 2,
+      pool: 3,
       connect_timeout: 5,
-      variables: { statement_timeout: "5s", lock_timeout: "4s" }
+      variables: { statement_timeout: "10s", lock_timeout: "8s" }
     )
     @pool.with_connection do |connection|
       connection.execute("CREATE SCHEMA #{connection.quote_column_name(@schema)}")
@@ -143,6 +143,43 @@ class PrintDocumentJobTest < Minitest::Test
     assert_equal "receipt-2", another.reload.provider_receipt
   end
 
+  def test_two_deliveries_waiting_to_claim_the_same_request_print_once
+    started = Queue.new
+    workers = []
+
+    @pool.with_connection do |connection|
+      connection.transaction do
+        PrintRequest.lock.find(@request.id)
+        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+        2.times do
+          workers << Thread.new do
+            @pool.with_connection do |other|
+              started << other.select_value("SELECT pg_backend_pid()")
+              deliver
+            end
+          end
+        end
+        pids = workers.map do
+          remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+          started.pop(timeout: [remaining, 0].max) || flunk("Delivery did not connect")
+        end
+        assert_waiting_for_claims(connection, pids, deadline)
+      end
+    end
+
+    workers.each do |worker|
+      flunk "Delivery did not finish" unless worker.join(12)
+      worker.value
+    end
+    assert_equal [42], Printer.prints
+    assert_equal "submitted", @request.reload.status
+    assert_equal "receipt-1", @request.provider_receipt
+  ensure
+    workers.each do |worker|
+      worker.kill.join(2) if worker.alive?
+    end
+  end
+
   def test_outer_transaction_is_rejected_before_any_print
     PrintRequest.transaction do
       assert_raises(ArgumentError) { deliver }
@@ -153,6 +190,22 @@ class PrintDocumentJobTest < Minitest::Test
   end
 
   private
+
+  def assert_waiting_for_claims(connection, pids, deadline)
+    loop do
+      # PostgreSQL can queue the second delivery behind either the row lock
+      # holder or the first waiting delivery.
+      waiting = pids.all? do |pid|
+        connection.select_value("SELECT cardinality(pg_blocking_pids(#{Integer(pid)})) > 0")
+      end
+      return if waiting
+
+      flunk "PostgreSQL did not report both deliveries waiting" if
+        Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
+
+      sleep 0.01
+    end
+  end
 
   def deliver(delivery = @delivery)
     ActiveJob::Base.execute(delivery.deep_dup)

@@ -279,3 +279,18 @@ failed only that check. Keep the rolling policy. A copy edit skips the pass.
 Keep the rule provisionally. It adds 562 bytes to the core. Reassess if it
 causes speculative rewrites or repeated checks. Agent impact and credit
 savings are unmeasured.
+
+## Job redelivery under claim contention — 2026-12-17
+
+At `3258ab5`, the six job tests still passed after replacing the conditional
+claim with a status read followed by an unconditional write. The existing
+overlap test starts the duplicate after the first claim has committed.
+
+On PostgreSQL 16 with Active Record 8.1.4.1, holding the row lock queued both
+deliveries before either could claim it. The conditional update produced one
+submission and one stored receipt. The read-then-write variant produced two
+submissions. The stock contention test passed ten seeded reruns.
+
+Keep the test in the [job redelivery example](../../examples/job-redelivery/README.md).
+It uses serialized Active Job deliveries and a fake printer. Reassess if
+the example changes its claim strategy or adds a queue backend.

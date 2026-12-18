@@ -311,3 +311,16 @@ A page latency claim would still lack evidence.
 
 Keep this guidance provisionally. Revisit if it repeats checks or obscures
 gaps in a real review. We did not measure agent behaviour or cost.
+
+## Discover review fixture verifiers — 2026-12-18
+
+In a scratch copy of `fb31400`, the Checks step passed with a third review
+directory whose verifier would exit 17. It ran only the two named verifiers.
+
+The discovery loop ran both published cases and the new passing verifier in
+a scratch copy. It returned 17 with the failing verifier and failed when a
+case lacked its verifier or no case directories existed. A similarly named
+file outside a case directory had no effect.
+
+Keep the [case convention](../../evals/README.md#review-a-patch). Revisit
+discovery if a runnable case needs a different layout or runtime.

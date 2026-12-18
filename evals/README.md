@@ -41,6 +41,11 @@ outcomes with a runnable Active Record query.
 Use the [label rollback cases](review-rollback/README.md) to test whether
 a reviewer follows a shared operation through standalone and batch callers.
 
+Put each runnable review case in an `evals/review-*/` directory with a
+`verify.rb` that exits nonzero when observed behavior differs from the
+case's expectations. Checks discovers these verifiers and stops at the first
+failure.
+
 ## Run a matched review trial
 
 1. Write a seeded patch and a similar control for a case the reviewers have

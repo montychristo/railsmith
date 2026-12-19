@@ -324,3 +324,16 @@ file outside a case directory had no effect.
 
 Keep the [case convention](../../evals/README.md#review-a-patch). Revisit
 discovery if a runnable case needs a different layout or runtime.
+
+## Verify an overlapping insert after rollback — 2026-12-19
+
+At `d5cbcc9`, the three database tests passed. The indexed overlap covered
+only a committed first insert. The [new rollback case](../../examples/database-contention/README.md)
+observed the second session waiting on the first in PostgreSQL 16.4.
+After rollback, the waiting call returned `:added` and the only row for the
+pair had a different ID from the rolled-back row. Deliberately committing instead
+made the new test fail on `:already_present`. All four stock tests passed
+ten seeded runs.
+
+Keep both outcomes. This covers two sessions at read-committed isolation.
+Reassess if the example changes its write operation or isolation level.

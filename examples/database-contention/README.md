@@ -12,8 +12,10 @@ ReadingListEntry.add(list_id: 1, book_id: 10) # => :already_present
 [Active Record's insert](https://api.rubyonrails.org/v8.1.4/classes/ActiveRecord/Relation.html#method-i-insert)
 targets the composite index and uses PostgreSQL's
 [`ON CONFLICT DO NOTHING` and `RETURNING`](https://www.postgresql.org/docs/16/sql-insert.html).
-Only an inserted row produces a returned ID. The operation bypasses model
-validations and callbacks, so the database owns the demonstrated constraints.
+Only an inserted row produces a returned ID. Inside an open transaction,
+`:added` describes the insert in that transaction. Whether the insert persists
+depends on how the transaction ends. The operation bypasses model validations
+and callbacks, so the database owns the demonstrated constraints.
 Use it for already-authorized IDs. The example does not define parent tables,
 foreign keys or authorization.
 
@@ -35,13 +37,15 @@ In the baseline, the index is absent. A queue pauses one caller after its
 existence check, allowing the other to insert before the first resumes.
 The baseline test expects the bug and observes two rows for one pair.
 
-The indexed case holds the first insert open in a transaction until
+The indexed cases hold the first insert open in a transaction until
 `pg_blocking_pids` identifies the second session waiting on it. After commit,
-the calls report one addition and one duplicate, and a fresh query sees one row.
+the second call reports `:already_present` and the first row remains. After
+rollback, the second call reports `:added` and its row is the only one for
+that pair.
+See [PostgreSQL's index uniqueness checks](https://www.postgresql.org/docs/16/index-unique-checks.html).
 Bounded checkpoints and database timeouts surface failures. The test also checks
 that distinct pairs remain legal and a direct duplicate write fails.
 
-This exercises the committed database invariant under PostgreSQL's read-committed
-isolation. It covers one transaction outcome and one database engine. For an
-existing table, plan duplicate cleanup and index rollout for that application's
-data and write traffic before adopting the migration.
+This exercises the database invariant under PostgreSQL's read-committed
+isolation. For an existing table, plan duplicate cleanup and index rollout for
+that application's data and write traffic before adopting the migration.

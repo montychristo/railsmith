@@ -69,33 +69,17 @@ class ReadingListEntryTest < Minitest::Test
   end
 
   def test_unique_index_resolves_two_overlapping_inserts
-    started = Queue.new
-    worker = nil
+    first_id, contender_result = overlap_inserts
 
-    @pool.with_connection do |connection|
-      writer_pid = connection.select_value("SELECT pg_backend_pid()")
+    assert_equal :already_present, contender_result
+    assert_equal first_id, ReadingListEntry.where(PAIR).sole.id
+  end
 
-      begin
-        connection.transaction(isolation: :read_committed) do
-          assert_equal :added, ReadingListEntry.add(**PAIR)
-          worker = Thread.new do
-            @pool.with_connection do |other|
-              started << other.select_value("SELECT pg_backend_pid()")
-              ReadingListEntry.add(**PAIR)
-            end
-          end
-          contender_pid = checkpoint(started)
-          refute_equal writer_pid, contender_pid
-          assert_blocked_by(connection, contender_pid, writer_pid)
-        end
-      ensure
-        contender_result = finish(worker) if worker
-      end
+  def test_waiting_insert_succeeds_after_the_first_insert_rolls_back
+    first_id, contender_result = overlap_inserts(rollback: true)
 
-      assert_equal :already_present, contender_result
-    end
-
-    assert_equal 1, ReadingListEntry.where(PAIR).count
+    assert_equal :added, contender_result
+    refute_equal first_id, ReadingListEntry.where(PAIR).sole.id
   end
 
   def test_index_protects_direct_writes_and_allows_distinct_pairs
@@ -108,6 +92,37 @@ class ReadingListEntryTest < Minitest::Test
   end
 
   private
+
+  def overlap_inserts(rollback: false)
+    started = Queue.new
+    worker = nil
+    first_id = nil
+
+    @pool.with_connection do |connection|
+      writer_pid = connection.select_value("SELECT pg_backend_pid()")
+
+      begin
+        connection.transaction(isolation: :read_committed) do
+          assert_equal :added, ReadingListEntry.add(**PAIR)
+          first_id = ReadingListEntry.where(PAIR).sole.id
+          worker = Thread.new do
+            @pool.with_connection do |other|
+              started << other.select_value("SELECT pg_backend_pid()")
+              ReadingListEntry.add(**PAIR)
+            end
+          end
+          contender_pid = checkpoint(started)
+          refute_equal writer_pid, contender_pid
+          assert_blocked_by(connection, contender_pid, writer_pid)
+          raise ActiveRecord::Rollback if rollback
+        end
+      ensure
+        contender_result = finish(worker) if worker
+      end
+
+      [first_id, contender_result]
+    end
+  end
 
   def add_if_missing
     return false if ReadingListEntry.exists?(PAIR)

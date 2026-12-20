@@ -337,3 +337,16 @@ ten seeded runs.
 
 Keep both outcomes. This covers two sessions at read-committed isolation.
 Reassess if the example changes its write operation or isolation level.
+
+## Isolate workspace review variants — 2026-12-20
+
+At `d0245c5`, the [workspace verifier](../../evals/review-scoping/verify.rb)
+reopened the same model for each patch. In a scratch case, patch B called a
+helper defined only by patch A, and all six checks passed.
+
+With a separate model namespace for each variant, the original fixtures still
+pass. On Active Record 8.1.4.1 and sqlite3 2.9.5, the scratch case now stops in
+patch B at the missing helper. Restoring the helper in B passes all six checks.
+
+Keep the separate namespaces. This verifies model queries in one Ruby process.
+Reassess isolation if a fixture starts changing shared classes or process state.

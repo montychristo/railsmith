@@ -14,11 +14,7 @@ ActiveRecord::Schema.define do
   end
 end
 
-load File.join(__dir__, "notice.rb")
-[1, 2].each do |workspace_id|
-  %w[published preview draft].each do |state|
-    Notice.create!(workspace_id: workspace_id, title: "#{workspace_id} #{state}", state: state)
-  end
+module ReviewScoping
 end
 
 {
@@ -44,9 +40,20 @@ end
       system("git", "apply", "--whitespace=error", patch, chdir: root, exception: true)
     end
 
-    load model
+    # Active Record needs a named namespace to infer the notices table.
+    scope = ReviewScoping.const_set(variant.capitalize, Module.new)
+    load model, scope
+    notice = scope.const_get(:Notice, false)
+    if variant == "base"
+      [1, 2].each do |workspace_id|
+        %w[published preview draft].each do |state|
+          notice.create!(workspace_id: workspace_id, title: "#{workspace_id} #{state}", state: state)
+        end
+      end
+    end
+
     expected_by_workspace.each do |workspace_id, expected|
-      actual = Notice.visible_to(workspace_id).order(id: :desc).limit(25).pluck(:title)
+      actual = notice.visible_to(workspace_id).order(id: :desc).limit(25).pluck(:title)
       label = "#{variant}, workspace #{workspace_id}"
       abort "#{label}: expected #{expected.inspect}, got #{actual.inspect}" unless actual == expected
       puts "#{label}: #{actual.inspect}"

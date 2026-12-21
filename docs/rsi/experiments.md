@@ -350,3 +350,24 @@ patch B at the missing helper. Restoring the helper in B passes all six checks.
 
 Keep the separate namespaces. This verifies model queries in one Ruby process.
 Reassess isolation if a fixture starts changing shared classes or process state.
+
+## Verify the provisional label insert — 2026-12-21
+
+The weekly review found several checks passing while missing required behavior.
+A job test missed contention before the claim, CI skipped an unlisted verifier,
+and a review control inherited a helper from the seed. The new public evidence
+covers fixture behavior. Review accuracy, tool adoption and the utility of
+the second-pass rule remain unmeasured. The root and core instructions grew
+from 7,950 to 8,246 bytes, and both still cover setup. Consolidation moves to
+the top of the backlog.
+
+At `bcb7dfd`, two scratch controls skipped the required reserved label insert
+and passed with the same final rows. With
+[Active Record SQL instrumentation](https://guides.rubyonrails.org/active_support_instrumentation.html#sql-active-record),
+the verifier now rejects each at the first affected caller, even when that
+caller queries the reserved code. The missing-savepoint counterexample still
+fails on the committed batch rows. All stock variants passed with Active
+Record 8.1.4.1 and 8.1.1 using sqlite3 2.9.5.
+
+Keep the write and final-row checks together. Reassess the SQL event match if
+this SQLite fixture changes its insert path.

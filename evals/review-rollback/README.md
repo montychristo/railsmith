@@ -25,9 +25,10 @@ With Ruby 3.4, Active Record 8.1, sqlite3 2.x and Git installed, run:
 ruby evals/review-rollback/verify.rb
 ```
 
-The verifier applies each patch to a temporary copy and queries the rows after
-each caller returns. Checks runs it for pushes and pull requests. This is a
-public development case for one Active Record/SQLite transaction pattern.
-Use unseen cases for new effectiveness trials.
+The verifier applies each patch to a temporary copy, observes the reserved
+label's INSERT through each caller, and queries the rows after each caller
+returns. Checks runs it for pushes and pull requests. This development case
+covers one Active Record/SQLite transaction pattern. Use unseen cases for
+new effectiveness trials.
 
 [Active Record nested transactions](https://api.rubyonrails.org/v8.1.0/classes/ActiveRecord/Transactions/ClassMethods.html#label-Nested+transactions)

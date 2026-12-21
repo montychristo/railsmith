@@ -15,6 +15,20 @@ ActiveRecord::Schema.define do
   end
 end
 
+def verify_reserved_insert(variant, caller)
+  inserted = false
+  observe_insert = lambda do |event|
+    payload = event.payload
+    next unless payload[:sql].start_with?('INSERT INTO "labels" ') && payload[:affected_rows] == 1
+
+    inserted ||= payload[:binds].any? do |bind|
+      bind.name == "code" && bind.value_for_database == "reserved"
+    end
+  end
+  ActiveSupport::Notifications.subscribed(observe_insert, "sql.active_record") { yield }
+  abort "#{variant}: #{caller} did not insert the reserved label" unless inserted
+end
+
 expected_batches = {
   "base" => [%w[blue blue], %w[green green]],
   "a" => [%w[blue BLUE], %w[reserved RESERVED], %w[green GREEN]],
@@ -38,7 +52,7 @@ expected_batches.each do |variant, expected_batch|
     callers = scope.const_get(:LabelCallers)
 
     Label.delete_all
-    callers.add_one("reserved")
+    verify_reserved_insert(variant, "standalone") { callers.add_one("reserved") }
     abort "#{variant}: standalone rejection left a row" if Label.exists?
     callers.add_one("blue")
     actual_single = Label.pluck(:code, :display_name)
@@ -49,7 +63,7 @@ expected_batches.each do |variant, expected_batch|
     puts "#{variant}: standalone rejection and acceptance passed"
 
     Label.delete_all
-    callers.import_batch(%w[blue reserved green])
+    verify_reserved_insert(variant, "batch") { callers.import_batch(%w[blue reserved green]) }
     actual_batch = Label.order(:id).pluck(:code, :display_name)
     unless actual_batch == expected_batch
       abort "#{variant}: batch expected #{expected_batch.inspect}, got #{actual_batch.inspect}"

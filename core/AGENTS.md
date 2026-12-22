@@ -26,13 +26,8 @@ Follow the most specific applicable instruction:
 
 ## Self-Configuration
 
-When the user asks to adopt, install, configure, or sync Railsmith, configure the harness directly instead of asking the user to run scripts.
-
-- Use the root `AGENTS.md` Harness Bootstrap Directive as the source of truth.
-- Preview target paths before writing.
-- Preserve active instructions and safeguards with an additive project-local bridge. A backup is not a substitute for keeping them active.
-- Prefer symlinks to keep adapters and skills updated from this repo.
-- Treat `scripts/adopt` and `scripts/new-project` as optional helpers, not required steps.
+For setup requests, follow the [root procedure](../AGENTS.md#harness-bootstrap-directive)
+in the actual Railsmith checkout.
 
 ## Rails Defaults
 

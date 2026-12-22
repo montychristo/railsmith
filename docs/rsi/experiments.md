@@ -371,3 +371,19 @@ Record 8.1.4.1 and 8.1.1 using sqlite3 2.9.5.
 
 Keep the write and final-row checks together. Reassess the SQL event match if
 this SQLite fixture changes its insert path.
+
+## One setup procedure — 2026-12-22
+
+At `6c452d7`, the root and shared core repeated setup steps. The core now
+points to the [root procedure](../../AGENTS.md#harness-bootstrap-directive).
+Their combined tracked size fell from 8,246 to 7,040 bytes.
+
+In matched manual walkthroughs for an existing Rails app, both revisions led
+to a project-local preview, preservation of the app's rules and no writes
+when the source was stale. Missing sources are now an explicit stop in the
+root procedure. All 16 installer tests passed on both revisions with
+`python3 -m unittest discover -s tests -p test_adopt.py`.
+
+Keep the single procedure. Reassess when a new adapter needs a different
+setup path. The walkthrough and installer tests did not exercise host loading
+or measure agent effectiveness.

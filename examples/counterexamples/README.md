@@ -59,6 +59,23 @@ as `OwningEntry`. The restored note can no longer be found. Check the
 and the actual lifecycle in your app. If a file is involved, read the bytes
 after cleanup. A surviving row alone proves little about the storage service.
 
+## Two queries can still load too many books
+
+The [book label example](query_test.rb) returns the requested titles and
+shelf names in two queries. Moving the limit after mapping in Ruby preserves
+the labels and query count, but a request for one book instantiates all five.
+The test also counts book records using Rails'
+[`instantiation.active_record` event](https://guides.rubyonrails.org/v8.1/active_support_instrumentation.html#instantiation-active-record).
+
+```sh
+ruby examples/counterexamples/query_test.rb
+```
+
+To reproduce the failure, remove `.limit(count)` and append `.first(count)`
+after the `map` block. The assertion reports five instantiated books for a
+limit of one. This measures model instantiation on the fixture, with no
+latency or memory measurement.
+
 ## Apply this elsewhere
 
 - [Discover the installed API](../../skills/rails-api-discovery/SKILL.md) when a Rails default might solve the task.

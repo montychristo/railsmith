@@ -387,3 +387,17 @@ root procedure. All 16 installer tests passed on both revisions with
 Keep the single procedure. Reassess when a new adapter needs a different
 setup path. The walkthrough and installer tests did not exercise host loading
 or measure agent effectiveness.
+
+## Limit the number of books loaded — 2026-12-23
+
+At `97c6dd6`, the [query example](../../examples/counterexamples/query_test.rb)
+passed even when it mapped all five books in Ruby before taking the first
+label. Both implementations returned the right labels using two queries.
+
+On Active Record 8.1.1 and 8.1.4.1 with SQLite, the new assertion observes
+one and five instantiated books for the original requests. The late-limit
+variant fails on the one-book request after instantiating five. Removing
+the preload still fails the existing query count check with six queries.
+
+Keep both checks. Reassess the record assertion if the example switches
+to a projection. The fixture measures queries and model instantiation.

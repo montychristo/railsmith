@@ -29,7 +29,7 @@ end
 class BookLabelsTest < ActiveSupport::TestCase
   include ActiveRecord::Assertions::QueryAssertions
 
-  def test_labels_and_query_count_as_the_list_grows
+  def test_labels_load_only_the_requested_books_in_two_queries
     expected = (1..5).map do |i|
       shelf = Shelf.create!(name: "Shelf #{i}")
       book = Book.create!(title: "Book #{i}", shelf: shelf)
@@ -37,9 +37,18 @@ class BookLabelsTest < ActiveSupport::TestCase
     end
 
     [1, 5].each do |size|
-      assert_queries_count(2) do
-        assert_equal expected.first(size), Book.labels(size)
+      loaded_books = 0
+      count_books = lambda do |event|
+        loaded_books += event.payload.fetch(:record_count) if event.payload[:class_name] == Book.name
       end
+
+      ActiveSupport::Notifications.subscribed(count_books, "instantiation.active_record") do
+        assert_queries_count(2) do
+          assert_equal expected.first(size), Book.labels(size)
+        end
+      end
+
+      assert_equal size, loaded_books, "Book records instantiated for a limit of #{size}"
     end
   end
 end

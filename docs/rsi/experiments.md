@@ -401,3 +401,14 @@ the preload still fails the existing query count check with six queries.
 
 Keep both checks. Reassess the record assertion if the example switches
 to a projection. The fixture measures queries and model instantiation.
+
+## Check the skill header boundary — 2026-12-24
+
+At `bc52a95`, the Doctor tests reproduced two failures: a suffixed closing
+delimiter passed, and inline dashes in a description could hide the following
+name field. Doctor now checks for the first standalone closing delimiter.
+
+Both regressions pass in working-tree and staged checks. A name below the
+first closing delimiter cannot satisfy the header check, even when a later
+delimiter appears in the body. Keep the check focused on the header boundary.
+It does not parse YAML or exercise skill loading in an agent host.

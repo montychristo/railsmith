@@ -130,10 +130,10 @@ def validate(files):
     if not skills:
         raise CheckError("No skill metadata found")
     for path in skills:
-        text = files[path]
-        if not text.startswith("---\n") or "\n---" not in text[4:]:
+        header = re.match(r"---\n(.*?)^---$", files[path], re.MULTILINE | re.DOTALL)
+        if header is None:
             raise CheckError(f"Missing front matter: {path}")
-        metadata = text.split("---", 2)[1]
+        metadata = header[1]
         if not all(re.search(rf"^{key}:[ \t]*[^ \t\r\n]+", metadata, re.MULTILINE) for key in ("name", "description")):
             raise CheckError(f"Missing skill metadata: {path}")
     for path, text in files.items():

@@ -155,6 +155,30 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(self.check().returncode, 0)
         self.assert_failed(self.check(staged=True), "Shell syntax error")
 
+    def test_front_matter_requires_a_standalone_closing_delimiter(self):
+        path = "skills/example/SKILL.md"
+        valid = "---\nname: example\ndescription: Example skill\n---\n"
+        self.write(path, valid.rstrip() + " trailing text\n")
+        self.assert_failed(self.check(), "Missing front matter")
+        self.git("add", path)
+        self.write(path, valid)
+        self.assertEqual(self.check().returncode, 0)
+        self.assert_failed(self.check(staged=True), "Missing front matter")
+
+    def test_inline_dashes_do_not_end_front_matter(self):
+        path = "skills/example/SKILL.md"
+        self.write(path, "---\ndescription: Compare inputs --- and outputs.\nname: example\n---")
+        self.git("add", path)
+        self.assertEqual(self.check().returncode, 0)
+        self.assertEqual(self.check(staged=True).returncode, 0)
+
+    def test_body_cannot_supply_missing_metadata(self):
+        path = "skills/example/SKILL.md"
+        self.write(path, "---\ndescription: Example skill\n---\nname: example\n---\n")
+        self.git("add", path)
+        self.assert_failed(self.check(), "Missing skill metadata")
+        self.assert_failed(self.check(staged=True), "Missing skill metadata")
+
     def test_required_entrypoints_are_parsed_without_a_shebang(self):
         for path in SHELL_ENTRYPOINTS:
             with self.subTest(path=path):

@@ -1,0 +1,9 @@
+--- a/app/services/update_digest_settings.rb
++++ b/app/services/update_digest_settings.rb
+@@ -1,5 +1,5 @@
+ class UpdateDigestSettings
+   def self.call(subscription, attributes)
+-    subscription.update!(attributes)
++    subscription.update!(attributes.compact_blank)
+   end
+ end

@@ -412,3 +412,26 @@ Both regressions pass in working-tree and staged checks. A name below the
 first closing delimiter cannot satisfy the header check, even when a later
 delimiter appears in the body. Keep the check focused on the header boundary.
 It does not parse YAML or exercise skill loading in an agent host.
+
+## Review a form update that drops false — 2026-12-25
+
+The original digest settings update saved a blank window. Both proposed patches
+preserve the previous window. With Active Record 8.1 and SQLite, only the
+[seeded patch](../../evals/review-digest-settings/README.md) drops an explicit
+disable from the form. The verifier also checks that window sync preserves
+both enabled and disabled settings.
+
+Four fresh Codex subagents reviewed one patch each with the same task, caller
+context, no tools and a 200-word cap. One arm added only the
+[Railsmith check-selection guidance](../../core/references/rails-code-review.md#select-checks-by-the-changed-behaviour)
+at `7e1be42`.
+
+| Guidance | Seeded disable regression | Clean control |
+| --- | --- | --- |
+| Generic review prompt | Detected | No false alarm |
+| Same prompt plus Railsmith check selection | Detected | No false alarm |
+
+Neither arm had a miss, an incomplete attempt or an additional finding.
+The arms tied on this pair. Keep it as a runnable development case and use
+fresh pairs for further trials. One attempt per patch in each arm cannot
+establish an improvement in review accuracy.

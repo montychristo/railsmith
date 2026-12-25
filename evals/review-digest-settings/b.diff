@@ -1,0 +1,11 @@
+--- a/app/services/update_digest_settings.rb
++++ b/app/services/update_digest_settings.rb
+@@ -1,5 +1,7 @@
+ class UpdateDigestSettings
+   def self.call(subscription, attributes)
+-    subscription.update!(attributes)
++    updates = attributes.dup
++    updates.delete(:delivery_window) if updates[:delivery_window] == ""
++    subscription.update!(updates)
+   end
+ end

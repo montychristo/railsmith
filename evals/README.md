@@ -41,6 +41,9 @@ outcomes with a runnable Active Record query.
 Use the [label rollback cases](review-rollback/README.md) to test whether
 a reviewer follows a shared operation through standalone and batch callers.
 
+Use the [digest settings cases](review-digest-settings/README.md) to check
+whether a review follows form values through normalization and persistence.
+
 Put each runnable review case in an `evals/review-*/` directory with a
 `verify.rb` that exits nonzero when observed behavior differs from the
 case's expectations. Checks discovers these verifiers and stops at the first

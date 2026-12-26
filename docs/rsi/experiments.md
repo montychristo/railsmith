@@ -435,3 +435,14 @@ Neither arm had a miss, an incomplete attempt or an additional finding.
 The arms tied on this pair. Keep it as a runnable development case and use
 fresh pairs for further trials. One attempt per patch in each arm cannot
 establish an improvement in review accuracy.
+
+## Check launcher executable modes — 2026-12-26
+
+At `29d4027`, Doctor accepted `scripts/adopt` with its executable bit
+removed even though direct invocation exited 126. It also accepted the same
+mode staged in Git after the working copy was repaired.
+
+Two regression tests cover all three required shell entrypoints and verify
+that each check reads its own snapshot. All six cases failed on the baseline
+and passed with the executable-mode check. Keep the check for the three
+documented launchers. Reassess when the entrypoint list changes.

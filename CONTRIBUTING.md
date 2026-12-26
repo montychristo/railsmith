@@ -17,8 +17,9 @@ git diff --check
 git status --short
 ```
 
-Doctor checks the presence and shell syntax of all three entrypoints. For changes
-to the database or job examples, run their PostgreSQL tests as described in the
+Doctor checks the presence, executable mode and shell syntax of all three
+entrypoints in the selected snapshot. For changes to the database or job
+examples, run their PostgreSQL tests as described in the
 [example guides](examples/README.md) and the [Checks workflow](.github/workflows/checks.yml).
 
 After staging only the intended files, run `scripts/doctor --staged` and inspect

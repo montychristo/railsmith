@@ -31,6 +31,7 @@ class DoctorTests(unittest.TestCase):
             self.write(path, "# Public guide\n")
         for path in SHELL_ENTRYPOINTS:
             self.write(path, "#!/usr/bin/env bash\ntrue\n")
+            (self.root / path).chmod(0o755)
         self.write("skills/example/SKILL.md", "---\nname: example\ndescription: Example skill\n---\n")
         self.git("add", ".")
 
@@ -198,9 +199,31 @@ class DoctorTests(unittest.TestCase):
                 self.assertEqual(self.check(staged=True).returncode, 0)
                 self.git("add", "-u", path)
                 self.write(path, "#!/usr/bin/env bash\ntrue\n")
+                (self.root / path).chmod(0o755)
                 self.assertEqual(self.check().returncode, 0)
                 self.assert_failed(self.check(staged=True), f"Missing required file: {path}")
                 self.git("add", path)
+
+    def test_required_entrypoints_must_be_executable_in_the_working_tree(self):
+        for path in SHELL_ENTRYPOINTS:
+            with self.subTest(path=path):
+                entrypoint = self.root / path
+                entrypoint.chmod(0o644)
+                try:
+                    self.assert_failed(self.check(), f"Shell entrypoint must be executable: {path}")
+                    self.assertEqual(self.check(staged=True).returncode, 0)
+                finally:
+                    entrypoint.chmod(0o755)
+
+    def test_required_entrypoints_must_be_executable_in_the_index(self):
+        for path in SHELL_ENTRYPOINTS:
+            with self.subTest(path=path):
+                self.git("update-index", "--chmod=-x", path)
+                try:
+                    self.assert_failed(self.check(staged=True), f"Shell entrypoint must be executable: {path}")
+                    self.assertEqual(self.check().returncode, 0)
+                finally:
+                    self.git("update-index", "--chmod=+x", path)
 
     def test_git_error_fails_closed(self):
         outside = self.root / "not-a-repository"

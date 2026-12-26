@@ -88,6 +88,7 @@ def snapshot(root, staged, rules):
             mode, oid = entries[path]
             if mode not in ("100644", "100755"):
                 raise CheckError(f"Unsupported index entry {label}; review required")
+            executable = mode == "100755"
             size = int(git(root, "cat-file", "-s", oid))
             if size > MAX_FILE_BYTES:
                 raise CheckError(f"File exceeds scan size limit: {label}")
@@ -107,9 +108,12 @@ def snapshot(root, staged, rules):
                 continue
             if not stat.S_ISREG(details.st_mode):
                 raise CheckError(f"Unsupported file type {label}; symlinks are not followed")
+            executable = bool(details.st_mode & stat.S_IXUSR)
             if details.st_size > MAX_FILE_BYTES:
                 raise CheckError(f"File exceeds scan size limit: {label}")
             content = target.read_bytes()
+        if path in SHELL_ENTRYPOINTS and not executable:
+            raise CheckError(f"Shell entrypoint must be executable: {path}")
         try:
             text = content.decode("utf-8")
         except UnicodeDecodeError:

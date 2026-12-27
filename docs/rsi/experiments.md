@@ -446,3 +446,15 @@ Two regression tests cover all three required shell entrypoints and verify
 that each check reads its own snapshot. All six cases failed on the baseline
 and passed with the executable-mode check. Keep the check for the three
 documented launchers. Reassess when the entrypoint list changes.
+
+## Preserve text around adoption markers — 2026-12-27
+
+At `724e58a`, the installer overwrote a sentence with inline marker examples,
+rewrote CRLF inside an existing bridge, and added a newline after a closing
+marker at end of file. Four regression assertions failed on that baseline.
+
+The installer now recognizes complete delimiter lines. The same tests pass for
+initial adoption and refresh, LF and CRLF, and a closing marker with or without
+following text. Missing, duplicate and reversed markers still fail before writes.
+Keep the tests in disposable Git repositories. They cover the installer, with
+host loading left for a separate evaluation.

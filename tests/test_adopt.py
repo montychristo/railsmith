@@ -103,6 +103,48 @@ class AdoptTest(unittest.TestCase):
         self.assertEqual((self.project / ".gitignore").read_bytes(), ignore_previous)
         self.assertEqual(previous.count(b"@AGENTS.md"), 1)
 
+    def test_inline_marker_examples_survive_first_apply_and_refresh(self):
+        path = self.project / "CLAUDE.local.md"
+        original = (b"Examples: `<!-- railsmith:begin -->` and "
+                    b"`<!-- railsmith:end -->`. Keep this sentence.\n")
+        path.write_bytes(original)
+
+        preview = self.adopt()
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertEqual(path.read_bytes(), original)
+
+        first = self.adopt("--apply")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        installed = path.read_bytes()
+        self.assertTrue(installed.startswith(original + b"\n<!-- railsmith:begin -->\n"))
+
+        (self.project / "AGENTS.md").write_text("Added project rules\n")
+        refresh = self.adopt("--apply")
+        self.assertEqual(refresh.returncode, 0, refresh.stderr)
+        updated = path.read_bytes()
+        self.assertTrue(updated.startswith(original + b"\n<!-- railsmith:begin -->\n"))
+        self.assertIn(b"\n@AGENTS.md\n", updated)
+        self.assertEqual(updated.splitlines().count(b"<!-- railsmith:begin -->"), 1)
+
+    def test_refresh_preserves_bridge_line_endings_and_surrounding_bytes(self):
+        path = self.project / "CLAUDE.local.md"
+        for newline in (b"\n", b"\r\n"):
+            for suffix in (b"", newline + b"Keep the last line without a newline."):
+                with self.subTest(newline=newline, suffix=suffix):
+                    prefix = b"Keep the introduction." + newline
+                    opening = b"<!-- railsmith:begin -->"
+                    closing = b"<!-- railsmith:end -->"
+                    path.write_bytes(prefix + newline.join((opening, b"Old bridge.", closing)) + suffix)
+
+                    result = self.adopt("--apply")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    updated = path.read_bytes()
+                    self.assertTrue(updated.startswith(prefix + opening + newline))
+                    self.assertTrue(updated.endswith(closing + suffix))
+                    self.assertNotIn(b"Old bridge.", updated)
+                    if newline == b"\r\n":
+                        self.assertNotIn(b"\n", updated.replace(newline, b""))
+
     def test_skill_collision_is_detected_before_any_write(self):
         collision = self.project / ".claude/skills/second"
         collision.mkdir(parents=True)
@@ -167,11 +209,18 @@ class AdoptTest(unittest.TestCase):
                 self.assert_no_installation()
 
     def test_malformed_managed_block_is_not_replaced(self):
-        original = "Keep me\n<!-- railsmith:begin -->\nIncomplete block\n"
-        (self.project / "CLAUDE.local.md").write_text(original)
-        result = self.adopt("--apply")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual((self.project / "CLAUDE.local.md").read_text(), original)
+        path = self.project / "CLAUDE.local.md"
+        begin = b"<!-- railsmith:begin -->"
+        end = b"<!-- railsmith:end -->"
+        for markers in ((begin,), (begin, begin, end), (end, begin)):
+            with self.subTest(markers=markers):
+                original = b"\n".join((b"Keep me", *markers, b""))
+                path.write_bytes(original)
+                result = self.adopt("--apply")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(path.read_bytes(), original)
+                self.assertFalse((self.project / ".gitignore").exists())
+                self.assertFalse((self.project / ".claude").exists())
 
     def test_tracked_local_instructions_are_never_changed(self):
         path = self.project / "CLAUDE.local.md"

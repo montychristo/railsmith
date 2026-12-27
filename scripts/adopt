@@ -5,6 +5,7 @@ RAILSMITH_ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 exec python3 - "$RAILSMITH_ROOT" "$@" <<'PY'
 import argparse
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -95,20 +96,23 @@ lines.extend([
     "Installation is local to this checkout; do not commit machine-specific paths or links.",
     end,
 ])
-block = "\n".join(lines) + "\n"
-if begin in existing or end in existing:
-    if existing.count(begin) != 1 or existing.count(end) != 1:
+# Only complete delimiter lines belong to the managed block.
+markers = list(re.finditer(
+    rf"^(?:{re.escape(begin)}|{re.escape(end)})(?=\r?\n|\Z)", existing, re.MULTILINE,
+))
+if markers:
+    if len(markers) != 2 or markers[0].group() == markers[1].group():
         fail("ambiguous Railsmith markers in CLAUDE.local.md; review them manually")
-    start = existing.index(begin)
-    finish = existing.index(end) + len(end)
-    if start > finish:
+    opening, closing = markers
+    if opening.group() != begin:
         fail("reversed Railsmith markers in CLAUDE.local.md; review them manually")
-    if existing[finish:finish + 1] == "\n":
-        finish += 1
-    updated = existing[:start] + block + existing[finish:]
+    line_ending = "\r\n" if existing.startswith("\r\n", opening.end()) else "\n"
+    block = line_ending.join(lines)
+    updated = existing[:opening.start()] + block + existing[closing.end():]
 else:
     separator = "" if not existing else ("\n" if existing.endswith("\n") else "\n\n")
-    updated = existing + separator + block
+    block = "\n".join(lines)
+    updated = existing + separator + block + "\n"
 
 links = []
 protected = ["CLAUDE.local.md"]
@@ -165,7 +169,7 @@ if ignore_additions:
     print("\n".join(ignore_additions))
 if changes:
     print(f"{prefix}: add/update marked bridge in {instructions}")
-    print(block, end="")
+    print(block)
 for source, target in links:
     print(f"{prefix}: link {target} -> {source}")
 if args.apply:

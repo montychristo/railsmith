@@ -28,7 +28,6 @@ ruby evals/review-rollback/verify.rb
 The verifier applies each patch to a temporary copy, observes the reserved
 label's INSERT through each caller, and queries the rows after each caller
 returns. Checks runs it for pushes and pull requests. This development case
-covers one Active Record/SQLite transaction pattern. Use unseen cases for
-new effectiveness trials.
+covers one Active Record/SQLite transaction pattern.
 
 [Active Record nested transactions](https://api.rubyonrails.org/v8.1.0/classes/ActiveRecord/Transactions/ClassMethods.html#label-Nested+transactions)

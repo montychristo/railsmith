@@ -15,12 +15,14 @@ ActiveRecord::Schema.define do
   end
 end
 
-def verify_settings(variant, scenario, subscription, expected)
-  yield
+def verify_settings(variant, scenario, enabled, saved_window, expected)
+  subscription = Subscription.create!(enabled: enabled, delivery_window: saved_window)
+  yield subscription
   actual = subscription.reload.values_at(:enabled, :delivery_window)
   return if actual == expected
 
-  abort "#{variant}: #{scenario} expected #{expected.inspect}, got #{actual.inspect}"
+  abort "#{variant}: #{scenario} from #{[enabled, saved_window].inspect} " \
+    "expected #{expected.inspect}, got #{actual.inspect}"
 end
 
 %w[base a b].each do |variant|
@@ -37,39 +39,25 @@ end
     load operation, scope
     load File.join(__dir__, "callers.rb"), scope
     callers = scope.const_get(:DigestSettingsCallers)
-    empty_window = variant == "base" ? "" : "morning"
-    enabled_after_disable = variant == "a"
+    saved_windows = %w[morning evening]
+    cases = [false, true].product(saved_windows, ["", *saved_windows])
 
-    subscription = Subscription.create!(enabled: true, delivery_window: "morning")
-    verify_settings(variant, "disable with blank window", subscription, [enabled_after_disable, empty_window]) do
-      callers.submit_form(subscription, { "enabled" => "0", "delivery_window" => "" })
-    end
-
-    subscription = Subscription.create!(enabled: true, delivery_window: "morning")
-    verify_settings(variant, "disable with replacement window", subscription, [enabled_after_disable, "evening"]) do
-      callers.submit_form(subscription, { "enabled" => "0", "delivery_window" => "evening" })
-    end
-
-    subscription = Subscription.create!(enabled: false, delivery_window: "morning")
-    verify_settings(variant, "enable with blank window", subscription, [true, empty_window]) do
-      callers.submit_form(subscription, { "enabled" => "1", "delivery_window" => "" })
-    end
-
-    subscription = Subscription.create!(enabled: false, delivery_window: "morning")
-    verify_settings(variant, "enable with replacement window", subscription, [true, "evening"]) do
-      callers.submit_form(subscription, { "enabled" => "1", "delivery_window" => "evening" })
-    end
-
-    [false, true].each do |enabled|
-      subscription = Subscription.create!(enabled: enabled, delivery_window: "morning")
-      verify_settings(variant, "sync blank window when enabled is #{enabled}", subscription, [enabled, empty_window]) do
-        callers.sync_window(subscription, "")
+    cases.each do |enabled, saved_window, window|
+      expected_window = window.empty? && variant != "base" ? saved_window : window
+      { "0" => false, "1" => true }.each do |form_value, requested_enabled|
+        # The seeded patch drops an explicit false, leaving the saved setting in place.
+        expected_enabled = requested_enabled || (variant == "a" && enabled)
+        scenario = "form enabled=#{form_value}, window=#{window.inspect}"
+        verify_settings(variant, scenario, enabled, saved_window, [expected_enabled, expected_window]) do |subscription|
+          callers.submit_form(subscription, { "enabled" => form_value, "delivery_window" => window })
+        end
       end
-      verify_settings(variant, "sync replacement window when enabled is #{enabled}", subscription, [enabled, "evening"]) do
-        callers.sync_window(subscription, "evening")
+
+      verify_settings(variant, "sync window=#{window.inspect}", enabled, saved_window, [enabled, expected_window]) do |subscription|
+        callers.sync_window(subscription, window)
       end
     end
 
-    puts "#{variant}: verified eight persisted settings outcomes"
+    puts "#{variant}: verified #{cases.size * 3} persisted settings outcomes"
   end
 end

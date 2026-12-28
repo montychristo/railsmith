@@ -6,7 +6,7 @@ the same instructions across documents.
 
 | Order | Improvement | Acceptance evidence |
 | --- | --- | --- |
-| 1 | Extend matched review trials beyond the smoke case | Use fresh cases with explicit contracts and caller context. Hold model, tools and budget fixed across arms. Report detections, misses, false alarms and incomplete attempts per case. |
+| 1 | Compare reviews of a fresh cross-caller regression | Use a seeded failure that requires tracing a shared change across callers. Verify both patches across the relevant caller inputs and saved states. Use the [matched trial procedure](../../evals/README.md#run-a-matched-review-trial) to score each case. |
 | 2 | Verify adoption in additional agents | Disposable project fixtures; preserve existing instructions, resolve supporting references, document actual host/version evidence. No personal config changes. |
 
 Choose the next item from observed failures or missing value.

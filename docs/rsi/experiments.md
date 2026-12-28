@@ -458,3 +458,23 @@ initial adoption and refresh, LF and CRLF, and a closing marker with or without
 following text. Missing, duplicate and reversed markers still fail before writes.
 Keep the tests in disposable Git repositories. They cover the installer, with
 host loading left for a separate evaluation.
+
+## Verify digest settings across caller inputs — 2026-12-28
+
+The review of December 21–27 found recurring checks that passed despite
+missing required behavior, including a skipped write, excess rows loaded,
+and non-executable launchers. All seven changes passed push CI. The new
+digest trial tied on one pair with no scored misses, false alarms or
+incomplete attempts. Agent effectiveness and additional host adoption remain
+unmeasured. Root and core instructions shrank from 8,246 to 7,040 bytes.
+The [backlog](backlog.md) prioritizes a fresh defect that needs cross-caller
+evidence and links to the shared trial procedure.
+
+At `77455cc`, eight results per digest variant passed even when a scratch
+control reset blank windows to morning, forced nonblank windows to evening,
+or toggled enablement instead of honoring the form value. The updated
+[verifier](../../evals/review-digest-settings/verify.rb) checks 36 persisted
+outcomes per variant on Active Record 8.1.1 and 8.1.4.1 with SQLite. All
+three stock variants pass, and each altered control fails with the expected
+field mismatch. Keep the expanded inputs and revisit the matrix when the
+caller contract changes. This exercise measures fixture behavior.

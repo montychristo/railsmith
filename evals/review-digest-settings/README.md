@@ -18,7 +18,9 @@ Record 8.1, sqlite3 2.x and Git:
 ruby evals/review-digest-settings/verify.rb
 ```
 
-The verifier applies each patch in a temporary copy and reloads the row after
-each call. It covers the form's enable and disable paths and the window-only
-sync. The caller contracts are synthetic. The verifier does not exercise
-HTTP parameter parsing or rendering.
+The verifier applies each patch in a temporary copy and reloads a fresh row
+after each call. It tries all three caller actions and window values against
+each combination of saved enablement and morning or evening delivery. This
+covers both directions of window replacement and submitting an already saved
+setting. The synthetic callers exercise the operation after HTTP parameter
+parsing.

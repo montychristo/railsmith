@@ -478,3 +478,27 @@ outcomes per variant on Active Record 8.1.1 and 8.1.4.1 with SQLite. All
 three stock variants pass, and each altered control fails with the expected
 field mismatch. Keep the expanded inputs and revisit the matrix when the
 caller contract changes. This exercise measures fixture behavior.
+
+## Review inherited order before a limit — 2026-12-29
+
+The new [top picks case](../../evals/review-shelf-order/README.md) ranks books
+through two Rails callers. The seeded patch appends rank and ID to the preview's
+title order, so a lower-ranked book can take the first slot. The control replaces
+title order and preserves both filters. The base, seed and control each matched
+16 expected results on Active Record 8.1.1 and 8.1.4.1 with SQLite. Scratch
+controls that appended order or dropped the filters, limit or ID tie-break
+failed the verifier.
+
+Four fresh Codex subagents reviewed one patch each with the same inherited
+model, caller context, no tool use and a 200-word budget. One arm added the
+[Railsmith check-selection guidance](../../core/references/rails-code-review.md#select-checks-by-the-changed-behaviour)
+from `1f856ff`.
+
+| Guidance | Seeded preview regression | Clean control |
+| --- | --- | --- |
+| Generic review prompt | Detected | No false alarm |
+| Same prompt plus Railsmith check selection | Detected | No false alarm |
+
+Both arms completed with no other findings. Keep the executable development
+case. The trial tied on one pair and measures no change in review accuracy.
+Reassess with a fresh pair that requires more than one kind of caller evidence.

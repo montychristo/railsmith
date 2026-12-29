@@ -1,0 +1,10 @@
+diff --git a/app/queries/top_picks.rb b/app/queries/top_picks.rb
+--- a/app/queries/top_picks.rb
++++ b/app/queries/top_picks.rb
+@@ -1,5 +1,5 @@
+ module TopPicks
+   def self.call(relation, limit:)
+-    relation.reorder(:id).limit(limit).pluck(:id)
++    relation.reorder(rank: :desc, id: :asc).limit(limit).pluck(:id)
+   end
+ end

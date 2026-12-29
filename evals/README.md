@@ -44,6 +44,9 @@ a reviewer follows a shared operation through standalone and batch callers.
 Use the [digest settings cases](review-digest-settings/README.md) to check
 whether a review follows form values through normalization and persistence.
 
+Use the [top picks cases](review-shelf-order/README.md) to check whether a
+review traces existing query order through both callers before a limit.
+
 Put each runnable review case in an `evals/review-*/` directory with a
 `verify.rb` that exits nonzero when observed behavior differs from the
 case's expectations. Checks discovers these verifiers and stops at the first

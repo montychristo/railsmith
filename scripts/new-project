@@ -61,6 +61,30 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+path_fits_on_one_line() {
+  local LC_ALL=C
+  # Match ASCII controls, UTF-8 C1 controls, line separators and YAML-invalid
+  # U+FFFE/U+FFFF by byte so the result is independent of the user's locale.
+  case "$1" in
+    *[[:cntrl:]]*|*$'\xc2'[$'\x80'-$'\x9f']*|\
+    *$'\xe2\x80'[$'\xa8'-$'\xa9']*|*$'\xef\xbf'[$'\xbe'-$'\xbf']*) return 1 ;;
+  esac
+}
+
+if ! path_fits_on_one_line "$REPO_PATH"; then
+  printf 'repository path must fit on one line and be valid YAML text\n' >&2
+  exit 64
+fi
+
+escape_replacement() {
+  printf '%s\n' "$1" | sed 's/[\\&|]/\\&/g'
+}
+
+REPO_PATH_REPLACEMENT="$(escape_replacement "$REPO_PATH")"
+# A single-quoted YAML scalar treats backslashes literally and doubles apostrophes.
+YAML_REPO_PATH="$(printf '%s\n' "$REPO_PATH" | sed "s/'/''/g")"
+YAML_REPO_PATH_REPLACEMENT="$(escape_replacement "'$YAML_REPO_PATH'")"
+
 SPACE="$ROOT/projects/$NAME"
 TEMPLATE="$ROOT/projects/_template"
 
@@ -77,9 +101,13 @@ cp -R "$TEMPLATE" "$SPACE"
 
 find "$SPACE" -type f | while IFS= read -r file; do
   tmp="${file}.tmp"
+  replacement="$REPO_PATH_REPLACEMENT"
+  if [ "$file" = "$SPACE/config.yaml" ]; then
+    replacement="$YAML_REPO_PATH_REPLACEMENT"
+  fi
   sed \
     -e "s|__NAME__|$NAME|g" \
-    -e "s|__REPO_PATH__|$REPO_PATH|g" \
+    -e "s|__REPO_PATH__|$replacement|g" \
     "$file" > "$tmp"
   mv "$tmp" "$file"
 done

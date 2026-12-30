@@ -502,3 +502,17 @@ from `1f856ff`.
 Both arms completed with no other findings. Keep the executable development
 case. The trial tied on one pair and measures no change in review accuracy.
 Reassess with a fresh pair that requires more than one kind of caller evidence.
+
+## Preserve checkout paths in project spaces — 2026-12-30
+
+At `dc573e3`, the project-space command replaced an ampersand with the
+template marker and failed on a pipe after copying the template. The command
+now preserves ordinary checkout paths in the generated guides and quotes
+the path in YAML. It rejects line separators, control characters and invalid
+YAML code points U+FFFE and U+FFFF before replacing an existing space.
+
+The punctuation and invalid-path cases failed on the baseline and pass
+with the change. Ruby's YAML parser also read back a path containing spaces,
+an apostrophe, and shell and YAML punctuation. Keep the checks against
+disposable templates. Reassess quoting if the YAML template starts using the
+path in another field.

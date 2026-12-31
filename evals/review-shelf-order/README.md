@@ -18,8 +18,10 @@ Score other findings independently. With Ruby 3.4, Active Record 8.1, sqlite3
 ruby evals/review-shelf-order/verify.rb
 ```
 
-The verifier exercises both callers with four limits and an empty shelf. It
-uses conflicting title and rank order, tied ranks, and higher-ranked books
-excluded by each filter. This exercises selection on SQLite. See the Rails
+The verifier exercises both callers on two populated shelves and an empty
+shelf. Seven limits cover zero, requests smaller than the result set, an
+exact fit, and requests larger than the result set. The data covers conflicting
+title and rank order, tied ranks, and higher-ranked books excluded by each
+filter. This exercises selection on SQLite. See the Rails
 query guide for [appending order](https://guides.rubyonrails.org/v8.1/active_record_querying.html#ordering-records)
 and [replacing order](https://guides.rubyonrails.org/v8.1/active_record_querying.html#reorder).

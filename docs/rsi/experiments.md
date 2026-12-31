@@ -516,3 +516,16 @@ with the change. Ruby's YAML parser also read back a path containing spaces,
 an apostrophe, and shell and YAML punctuation. Keep the checks against
 disposable templates. Reassess quoting if the YAML template starts using the
 path in another field.
+
+## Verify larger top-picks requests — 2026-12-31
+
+At `0dbc875`, both [top-picks callers](../../evals/review-shelf-order/README.md)
+passed a control capped at three and a control that dropped limits above
+three. The only populated shelf had three eligible books. A second shelf
+with six eligible books exposes both failures on a request for five.
+
+On Active Record 8.1.1 and 8.1.4.1 with SQLite, each stock variant passed 42
+checks across both callers. The two altered controls returned three and six
+books respectively, and the verifier rejected both. Keep the larger shelf
+and the zero, exact-fit and oversized requests. This measures returned rows
+and order. Reassess when the supported limit contract changes.

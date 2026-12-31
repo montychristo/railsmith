@@ -23,10 +23,16 @@ low = Book.create!(shelf_id: 1, listed: true, title: "Asters", rank: 1).id
 high_first = Book.create!(shelf_id: 1, listed: true, title: "Willows", rank: 5).id
 high_second = Book.create!(shelf_id: 1, listed: true, title: "Reeds", rank: 5).id
 Book.create!(shelf_id: 1, listed: false, title: "Acorns", rank: 9)
-Book.create!(shelf_id: 2, listed: true, title: "Alder", rank: 9)
+other_highest = Book.create!(shelf_id: 2, listed: true, title: "Alder", rank: 9).id
+other_books = %w[Fir Elm Dogwood Cedar Birch].each_with_index.map do |title, index|
+  Book.create!(shelf_id: 2, listed: true, title: title, rank: index + 1).id
+end
 
 baseline = [low, high_first, high_second]
 ranked = [high_first, high_second, low]
+other_baseline = [other_highest, *other_books]
+other_ranked = [other_highest, *other_books.reverse]
+limits = [0, 1, 2, 3, 5, 6, 7]
 expected = {
   "base" => { home: baseline, preview: baseline },
   "a" => { home: ranked, preview: [low, high_second, high_first] },
@@ -47,17 +53,19 @@ expected.each do |variant, callers_expected|
     load query, scope
     load File.join(__dir__, "callers.rb"), scope
     callers = scope.const_get(:ShelfCallers)
+    other_ids = variant == "base" ? other_baseline : other_ranked
     callers_expected.each do |caller, ordered_ids|
-      { 1 => ordered_ids, 3 => [] }.each do |shelf_id, ids|
-        [0, 1, 2, 5].each do |limit|
+      { 1 => ordered_ids, 2 => other_ids, 3 => [] }.each do |shelf_id, ids|
+        limits.each do |limit|
           actual = callers.public_send(caller, shelf_id, limit: limit)
-          next if actual == ids.first(limit)
+          expected_ids = ids.first(limit)
+          next if actual == expected_ids
 
           abort "#{variant}: #{caller}, shelf #{shelf_id}, limit #{limit}: " \
-            "expected #{ids.first(limit).inspect}, got #{actual.inspect}"
+            "expected #{expected_ids.inspect}, got #{actual.inspect}"
         end
       end
     end
-    puts "#{variant}: verified 16 top-picks results across both callers"
+    puts "#{variant}: verified top picks for three shelves across both callers"
   end
 end

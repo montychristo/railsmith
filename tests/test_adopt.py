@@ -197,6 +197,34 @@ class AdoptTest(unittest.TestCase):
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("project directory does not exist", missing.stderr)
 
+    def test_invalid_skill_manifest_blocks_preview_and_apply(self):
+        manifest = self.source / "skills/second/SKILL.md"
+        manifest.unlink()
+        for kind in ("missing", "directory", "dangling symlink"):
+            if kind == "directory":
+                manifest.mkdir()
+            elif kind == "dangling symlink":
+                manifest.symlink_to("missing.md")
+            for arguments in ((), ("--apply",)):
+                with self.subTest(kind=kind, apply=bool(arguments)):
+                    self.project = self.base / f"{kind} project {bool(arguments)}"
+                    subprocess.run(["git", "init", "-q", str(self.project)], check=True)
+                    result = self.adopt(*arguments)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("skills/second/SKILL.md", result.stderr)
+                    self.assert_no_installation()
+            if kind == "directory":
+                manifest.rmdir()
+
+    def test_files_beside_skill_directories_are_not_installed(self):
+        (self.source / "skills/README.md").write_text("Notes for maintainers\n")
+        result = self.adopt("--apply")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        installed = self.project / ".claude/skills"
+        self.assertEqual({path.name for path in installed.iterdir()}, {"example", "second"})
+        for skill in installed.iterdir():
+            self.assertTrue((skill / "SKILL.md").is_file())
+
     def test_no_implicit_global_installation_or_replacement_mode(self):
         for arguments, include_project in [
             (["--apply"], False),

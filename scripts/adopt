@@ -52,9 +52,12 @@ for source in sources:
     if not source.is_file():
         fail(f"missing source: {source}")
 
-skills = sorted((root / "skills").glob("*/SKILL.md"))
+skills = sorted(path / "SKILL.md" for path in (root / "skills").glob("*") if path.is_dir())
 if not skills:
     fail("no skills/*/SKILL.md sources found")
+for skill in skills:
+    if not skill.is_file():
+        fail(f"missing or invalid skill manifest: {skill.relative_to(root)}")
 
 begin = "<!-- railsmith:begin -->"
 end = "<!-- railsmith:end -->"

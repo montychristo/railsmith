@@ -529,3 +529,15 @@ checks across both callers. The two altered controls returned three and six
 books respectively, and the verifier rejected both. Keep the larger shelf
 and the zero, exact-fit and oversized requests. This measures returned rows
 and order. Reassess when the supported limit contract changes.
+
+## Check skill sources before adoption — 2027-01-01
+
+At `2e111fe`, the installer skipped a skill directory with no manifest and
+accepted a directory or dangling link named `SKILL.md`. Both preview and
+apply reported success in all three disposable cases.
+
+Adoption now requires a manifest file in each source skill directory.
+Across six regression checks, the installer stops before writing and names
+the affected manifest. A regular file beside valid skill directories leaves
+setup unchanged. This checks installer behavior. Reassess discovery if the
+skill directory layout changes.
